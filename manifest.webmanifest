@@ -1,0 +1,9 @@
+{
+  "name": "MBAHE AI Autonomous Content Factory",
+  "short_name": "MBAHE AI",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#080d1c",
+  "theme_color": "#080d1c",
+  "description": "Dashboard produksi konten MBAHE AI"
+}
