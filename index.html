@@ -112,7 +112,7 @@ Buat judul, hook, naskah, storyboard, prompt visual, narasi, subtitle, caption d
   }catch(e){
     alert("Gagal membuat konten: "+e.message);
   }
-}clearForm();toast("Permintaan ditambahkan ke antrean lokal.")}
+}
 function clearForm(){["topic","notes"].forEach(x=>document.getElementById(x).value="")}
 function toast(t){let x=document.getElementById("toast");x.textContent=t;x.style.display="block";setTimeout(()=>x.style.display="none",2400)}
 function go(id){document.getElementById(id).scrollIntoView({behavior:"smooth"})}
