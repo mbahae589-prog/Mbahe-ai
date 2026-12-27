@@ -40,7 +40,79 @@ const key="mbahe_ai_jobs_v1";
 function load(){try{return JSON.parse(localStorage.getItem(key))||initial}catch(e){return initial}}
 function save(a){localStorage.setItem(key,JSON.stringify(a))}
 function render(){let a=load();document.getElementById("total").textContent=a.length;document.getElementById("qcount").textContent=a.length+" paket";let el=document.getElementById("jobs");el.innerHTML="";if(!a.length){el.innerHTML='<div class="card empty">Belum ada paket produksi.</div>';return}a.forEach((j,i)=>{let d=document.createElement("div");d.className="card";d.innerHTML='<div class="cardtop"><h3></h3><span class="pill"></span></div><p class="meta"></p><div class="bar"><i style="width:12%"></i></div>';d.querySelector("h3").textContent=j.topic;d.querySelector(".pill").textContent=j.status||"Dalam antrean";d.querySelector(".meta").textContent=[j.platform,j.duration,j.style,"Narator "+j.voice].join(" · ");el.appendChild(d)})}
-function addJob(){let t=document.getElementById("topic").value.trim();if(!t){toast("Masukkan tema konten terlebih dahulu.");return}let a=load();a.unshift({topic:t,platform:platform.value,duration:duration.value,style:style.value,voice:voice.value,notes:notes.value,status:"Menunggu diproses"});save(a);render();clearForm();toast("Permintaan ditambahkan ke antrean lokal.")}
+async function addJob(){
+  const t=document.getElementById("topic").value.trim();
+  const platform=document.getElementById("platform").value;
+  const duration=document.getElementById("duration").value;
+  const style=document.getElementById("style").value;
+  const voice=document.getElementById("voice").value;
+  const notes=document.getElementById("notes").value;
+
+  if(!t){alert("Masukkan tema konten!");return}
+
+  const accessCode=prompt("Masukkan ACCESS_CODE MBAHE AI:");
+  if(!accessCode)return;
+
+  alert("MBAHE AI sedang membuat konten. Mohon tunggu...");
+
+  const promptAI=`Buat paket produksi video ${duration}.
+Tema: ${t}.
+Platform: ${platform}.
+Gaya: ${style}.
+Narator: ${voice}.
+Catatan: ${notes}.
+Buat judul, hook, naskah, storyboard, prompt visual, narasi, subtitle, caption dan hashtag.`;
+
+  try{
+    const response=await fetch(
+      "https://steep-bread-34f6.mbahae589.workers.dev/",
+      {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          prompt:promptAI,
+          accessCode:accessCode
+        })
+      }
+    );
+
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.details||data.error);
+
+    const a=load();
+    a.unshift({
+      topic:t,
+      platform:platform,
+      duration:duration,
+      style:style,
+      voice:voice,
+      status:"Menunggu review",
+      output:data.output
+    });
+    save(a);
+    render();
+
+    let hasil=document.getElementById("hasilAI");
+    if(!hasil){
+      hasil=document.createElement("div");
+      hasil.id="hasilAI";
+      document.getElementById("request").appendChild(hasil);
+    }
+
+    hasil.textContent="";
+    const judul=document.createElement("h3");
+    judul.textContent="Hasil produksi MBAHE AI";
+    const isi=document.createElement("pre");
+    isi.style.whiteSpace="pre-wrap";
+    isi.textContent=data.output;
+    hasil.append(judul,isi);
+
+    alert("Konten berhasil dibuat dan menunggu review.");
+    clearForm();
+  }catch(e){
+    alert("Gagal membuat konten: "+e.message);
+  }
+}clearForm();toast("Permintaan ditambahkan ke antrean lokal.")}
 function clearForm(){["topic","notes"].forEach(x=>document.getElementById(x).value="")}
 function toast(t){let x=document.getElementById("toast");x.textContent=t;x.style.display="block";setTimeout(()=>x.style.display="none",2400)}
 function go(id){document.getElementById(id).scrollIntoView({behavior:"smooth"})}
